@@ -1,38 +1,69 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '../../api/axios';
+import DataTable from '../../components/common/DataTable';
+import FilterBar from '../../components/common/FilterBar';
+import StarRating from '../../components/common/StarRating';
+import Alert from '../../components/common/Alert';
 
-function RatingControl({ store, onSaved }) {
-  const [value, setValue] = useState(store.userRating || 5);
+const filterFields = [
+  { name: 'name', label: 'Store Name', placeholder: 'Search by name' },
+  { name: 'address', label: 'Address', placeholder: 'Search by address' },
+];
+
+function RatingAction({ store, onSaved }) {
+  const [editing, setEditing] = useState(store.userRating == null);
+  const [value, setValue] = useState(store.userRating || 0);
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
 
-  useEffect(() => { setValue(store.userRating || 5); }, [store.userRating]);
+  useEffect(() => {
+    setValue(store.userRating || 0);
+    setEditing(store.userRating == null);
+  }, [store.userRating]);
 
   const save = async () => {
+    if (value < 1 || value > 5) {
+      setError('Select a rating from 1 to 5.');
+      return;
+    }
     setSaving(true);
-    setMsg('');
+    setError('');
     try {
       const method = store.userRating == null ? 'post' : 'put';
       const res = await api[method](`/stores/${store.id}/rating`, { value: Number(value) });
       onSaved(store.id, res.data);
-      setMsg('Saved');
+      setEditing(false);
     } catch (err) {
-      setMsg(err.response?.data?.message || 'Failed');
+      setError(err.response?.data?.message || 'Failed to save rating.');
     } finally {
       setSaving(false);
-      setTimeout(() => setMsg(''), 1500);
     }
   };
 
+  if (store.userRating != null && !editing) {
+    return (
+      <div className="rating-action">
+        <button className="btn btn-secondary btn-sm" onClick={() => { setEditing(true); setValue(store.userRating); }}>
+          Modify Rating
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="rating-control">
-      <select value={value} onChange={(e) => setValue(Number(e.target.value))} disabled={saving}>
-        {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
-      </select>
-      <button className="btn btn-secondary btn-sm" onClick={save} disabled={saving}>
-        {saving ? 'Saving...' : store.userRating == null ? 'Submit' : 'Modify'}
-      </button>
-      {msg && <span className="muted small">{msg}</span>}
+    <div className="rating-action">
+      <StarRating value={value} onChange={setValue} />
+      <div className="rating-action-buttons">
+        <button className="btn btn-primary btn-sm" onClick={save} disabled={saving}>
+          {saving ? 'Saving...' : store.userRating == null ? 'Submit Rating' : 'Save'}
+        </button>
+        {store.userRating != null && (
+          <button className="btn btn-ghost btn-sm" type="button" onClick={() => { setEditing(false); setValue(store.userRating); setError(''); }}>
+            Cancel
+          </button>
+        )}
+      </div>
+      {error && <div className="field-error">{error}</div>}
     </div>
   );
 }
@@ -43,9 +74,10 @@ export default function UserStores() {
   const [sortBy, setSortBy] = useState('name');
   const [order, setOrder] = useState('asc');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -58,60 +90,66 @@ export default function UserStores() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters, sortBy, order]);
 
-  useEffect(() => { load(); }, [sortBy, order]); // eslint-disable-line
-
-  const toggleSort = (field) => {
-    if (sortBy === field) setOrder((o) => (o === 'asc' ? 'desc' : 'asc'));
-    else { setSortBy(field); setOrder('asc'); }
-  };
-  const onFilterChange = (e) => setFilters((p) => ({ ...p, [e.target.name]: e.target.value }));
-  const onFilterSubmit = (e) => { e.preventDefault(); load(); };
-  const sortMark = (field) => (sortBy === field ? (order === 'asc' ? ' ▲' : ' ▼') : '');
+  useEffect(() => { load(); }, [load]);
 
   const handleSaved = (storeId, data) => {
-    setStores((prev) => prev.map((s) => (
-      s.id === storeId ? { ...s, overallRating: data.overallRating, userRating: data.userRating } : s
-    )));
+    setStores((prev) =>
+      prev.map((s) => (s.id === storeId ? { ...s, overallRating: data.overallRating, userRating: data.userRating } : s))
+    );
+    setSuccess('Rating saved successfully.');
+    setTimeout(() => setSuccess(''), 2000);
   };
+
+  const columns = [
+    { key: 'name', label: 'Store Name', sortable: true },
+    { key: 'address', label: 'Address', sortable: true },
+    {
+      key: 'rating',
+      label: 'Overall Rating',
+      sortable: true,
+      render: (row) => row.overallRating == null ? 'No ratings' : (
+        <div className="rating-display">
+          <StarRating value={Math.round(row.overallRating)} readOnly />
+          <span className="rating-number">{row.overallRating}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'userRating',
+      label: "User's Submitted Rating",
+      render: (row) => row.userRating == null ? <span className="muted">Not rated</span> : (
+        <div className="rating-display">
+          <StarRating value={row.userRating} readOnly />
+          <span className="rating-number">{row.userRating}/5</span>
+        </div>
+      ),
+    },
+    {
+      key: 'action',
+      label: 'Action',
+      render: (row) => <RatingAction store={row} onSaved={handleSaved} />,
+    },
+  ];
 
   return (
     <div className="page">
       <h1>Stores</h1>
-      <p className="muted">Browse stores and submit or modify your rating (1-5).</p>
-      {error && <div className="alert alert-error">{error}</div>}
-      <form className="filters card" onSubmit={onFilterSubmit}>
-        <input name="name" placeholder="Search by name" value={filters.name} onChange={onFilterChange} />
-        <input name="address" placeholder="Search by address" value={filters.address} onChange={onFilterChange} />
-        <button className="btn btn-secondary" type="submit">Search</button>
-      </form>
-      <div className="card table-wrap">
-        {loading ? <p className="muted">Loading...</p> : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th onClick={() => toggleSort('name')} className="sortable">Store Name{sortMark('name')}</th>
-                <th onClick={() => toggleSort('address')} className="sortable">Address{sortMark('address')}</th>
-                <th onClick={() => toggleSort('rating')} className="sortable">Overall Rating{sortMark('rating')}</th>
-                <th>My Rating</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stores.length === 0 && <tr><td colSpan="5" className="muted">No stores found.</td></tr>}
-              {stores.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.name}</td>
-                  <td>{s.address}</td>
-                  <td>{s.overallRating ?? 'No ratings'}</td>
-                  <td>{s.userRating ?? 'Not rated'}</td>
-                  <td><RatingControl store={s} onSaved={handleSaved} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+      <p className="muted">Search stores and submit or modify your rating.</p>
+      <Alert type="success" message={success} onClose={() => setSuccess('')} />
+      <Alert type="error" message={error} onClose={() => setError('')} />
+      <FilterBar fields={filterFields} values={filters} onChange={setFilters} />
+      <div className="card">
+        <DataTable
+          columns={columns}
+          data={stores}
+          sortBy={sortBy}
+          order={order}
+          onSortChange={(key, nextOrder) => { setSortBy(key); setOrder(nextOrder); }}
+          loading={loading}
+          emptyMessage="No stores found."
+        />
       </div>
     </div>
   );

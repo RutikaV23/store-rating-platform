@@ -73,6 +73,11 @@ export function validatePasswordChange(values) {
   if (values.currentPassword && values.newPassword && values.currentPassword === values.newPassword) {
     errors.newPassword = 'New password must be different from current password.';
   }
+  if (!values.confirmPassword) {
+    errors.confirmPassword = 'Please confirm your new password.';
+  } else if (values.newPassword !== values.confirmPassword) {
+    errors.confirmPassword = 'Passwords do not match.';
+  }
   return errors;
 }
 

@@ -50,7 +50,7 @@ export default function DataTable({
           {!loading &&
             data.map((row, index) => (
               <tr
-                key={row.id ?? index}
+                key={row.id ?? row.userId ?? index}
                 className={onRowClick ? 'row-clickable' : ''}
                 onClick={() => onRowClick?.(row)}
               >

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import api from '../api/axios';
 import Field from '../components/common/Field';
+import Alert from '../components/common/Alert';
 import { validatePasswordChange, hasErrors } from '../utils/validation';
 
 export default function ChangePassword() {
-  const [form, setForm] = useState({ currentPassword: '', newPassword: '' });
+  const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [success, setSuccess] = useState('');
@@ -25,9 +26,12 @@ export default function ChangePassword() {
 
     setSubmitting(true);
     try {
-      const res = await api.put('/auth/password', form);
+      const res = await api.put('/auth/password', {
+        currentPassword: form.currentPassword,
+        newPassword: form.newPassword,
+      });
       setSuccess(res.data.message || 'Password updated successfully.');
-      setForm({ currentPassword: '', newPassword: '' });
+      setForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (err) {
       const data = err.response?.data;
       if (data?.errors) {
@@ -46,8 +50,8 @@ export default function ChangePassword() {
       <div className="card" style={{ maxWidth: 520 }}>
         <h1>Change Password</h1>
         <p className="muted">Update your password. This applies to all roles.</p>
-        {serverError && <div className="alert alert-error">{serverError}</div>}
-        {success && <div className="alert alert-success">{success}</div>}
+        <Alert type="error" message={serverError} onClose={() => setServerError('')} />
+        <Alert type="success" message={success} onClose={() => setSuccess('')} />
         <form onSubmit={onSubmit} noValidate>
           <Field label="Current Password" htmlFor="currentPassword" error={errors.currentPassword}>
             <input id="currentPassword" name="currentPassword" type="password" value={form.currentPassword} onChange={onChange} autoComplete="current-password" />
@@ -55,6 +59,9 @@ export default function ChangePassword() {
           <Field label="New Password" htmlFor="newPassword" error={errors.newPassword}>
             <input id="newPassword" name="newPassword" type="password" value={form.newPassword} onChange={onChange} autoComplete="new-password" />
             <div className="field-hint">8-16 chars, 1 uppercase, 1 special character.</div>
+          </Field>
+          <Field label="Confirm New Password" htmlFor="confirmPassword" error={errors.confirmPassword}>
+            <input id="confirmPassword" name="confirmPassword" type="password" value={form.confirmPassword} onChange={onChange} autoComplete="new-password" />
           </Field>
           <button className="btn btn-primary" type="submit" disabled={submitting}>
             {submitting ? 'Updating...' : 'Update Password'}
