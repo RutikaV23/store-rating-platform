@@ -117,7 +117,7 @@ VITE_API_URL=http://localhost:5000/api
 Common query params: `name`, `email`, `address`, `role` (admin users), `sortBy`, `order=asc|desc`.
 
 ## Validation Rules (frontend + backend)
-- **Name:** 20–60 characters
+- **Name:** 20 to 60 characters
 - **Address:** max 400 characters
 - **Password:** 8–16 chars, at least 1 uppercase letter and 1 special character
 - **Email:** standard email format

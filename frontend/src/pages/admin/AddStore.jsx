@@ -63,7 +63,7 @@ export default function AddStore() {
         <Alert type="error" message={serverError} onClose={() => setServerError('')} />
         <form onSubmit={onSubmit} noValidate>
           <Field label="Name" htmlFor="name" error={errors.name}>
-            <input id="name" name="name" value={form.name} onChange={onChange} />
+            <input id="name" name="name" value={form.name} onChange={onChange} maxLength={60} placeholder="20-60 characters" />
             <div className="field-hint">{form.name.trim().length}/60</div>
           </Field>
           <Field label="Email" htmlFor="email" error={errors.email}>

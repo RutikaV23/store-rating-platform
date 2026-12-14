@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../api/axios';
 import DataTable from '../../components/common/DataTable';
-import StatCard from '../../components/common/StatCard';
 import Alert from '../../components/common/Alert';
 import StarRating from '../../components/common/StarRating';
 
@@ -63,17 +62,21 @@ export default function OwnerDashboard() {
               <h2 className="owner-store-name">{data.store.name}</h2>
               <div className="muted">{data.store.address}</div>
             </div>
-            <div className="owner-rating-block">
-              <div className="muted small">Average Rating</div>
-              <div className="owner-rating-value">{data.averageRating ?? 'N/A'}</div>
-              <StarRating value={Math.round(data.averageRating || 0)} readOnly />
-              <div className="muted small">{data.averageRating != null ? `${data.averageRating} out of 5` : 'No ratings yet'}</div>
+            <div className="owner-rating-blocks">
+              <div className="owner-rating-block">
+                <div className="muted small">Total Ratings</div>
+                <div className="owner-rating-value">{data.totalRatings ?? data.raters.length}</div>
+                <div className="owner-rating-spacer" aria-hidden="true" />
+                <div className="muted small">ratings</div>
+              </div>
+              <div className="owner-rating-divider" aria-hidden="true" />
+              <div className="owner-rating-block">
+                <div className="muted small">Average Rating</div>
+                <div className="owner-rating-value">{data.averageRating ?? 'N/A'}</div>
+                <StarRating value={Math.round(data.averageRating || 0)} readOnly />
+                <div className="muted small">{data.averageRating != null ? `${data.averageRating} out of 5` : 'No ratings yet'}</div>
+              </div>
             </div>
-          </div>
-
-          <div className="stats-grid">
-            <StatCard title="Total Ratings" value={data.totalRatings} />
-            <StatCard title="Average Rating" value={data.averageRating ?? 'N/A'} />
           </div>
 
           <div className="card">

@@ -137,7 +137,10 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
 .rating-action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 .owner-store-card { display: flex; justify-content: space-between; gap: 24px; align-items: center; flex-wrap: wrap; }
 .owner-store-name { margin: 4px 0; font-size: 1.5rem; }
+.owner-rating-blocks { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+.owner-rating-divider { width: 1px; align-self: stretch; background: var(--color-border); }
 .owner-rating-block { text-align: center; min-width: 180px; }
+.owner-rating-spacer { height: 1.4rem; }
 .owner-rating-value { font-size: 2.4rem; font-weight: 700; line-height: 1.1; margin: 6px 0; }
 
 @media (max-width: 900px) {
@@ -150,4 +153,5 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
   .nav-right { margin-left: 0; width: 100%; }
   .detail-list { grid-template-columns: 1fr; gap: 4px; }
   .detail-list dt { margin-top: 8px; }
+  .owner-rating-divider { display: none; }
 }

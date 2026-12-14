@@ -1,8 +1,8 @@
 const { body } = require('express-validator');
-const { userNameRule, emailRule, addressRule, passwordRule } = require('./rules');
+const { nameRule, emailRule, addressRule, passwordRule } = require('./rules');
 
 const createUserValidator = [
-  userNameRule(),
+  nameRule(),
   emailRule(),
   addressRule(),
   passwordRule(),

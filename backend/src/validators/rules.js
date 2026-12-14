@@ -6,16 +6,6 @@ const nameRule = (field = 'name') =>
     .isLength({ min: 20, max: 60 })
     .withMessage('Name must be between 20 and 60 characters.');
 
-const userNameRule = (field = 'name') =>
-  body(field)
-    .trim()
-    .notEmpty()
-    .withMessage('Name is required.')
-    .matches(/^[A-Za-z ]+$/)
-    .withMessage('Name can contain only letters and spaces.')
-    .isLength({ max: 60 })
-    .withMessage('Name must be at most 60 characters.');
-
 const emailRule = (field = 'email') =>
   body(field)
     .trim()
@@ -44,4 +34,4 @@ const ratingRule = (field = 'value') =>
     .withMessage('Rating must be an integer between 1 and 5.')
     .toInt();
 
-module.exports = { nameRule, userNameRule, emailRule, addressRule, passwordRule, ratingRule };
+module.exports = { nameRule, emailRule, addressRule, passwordRule, ratingRule };
