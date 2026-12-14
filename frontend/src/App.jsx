@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute, { homeForRole } from './components/layout/ProtectedRoute';
 import Navbar from './components/layout/Navbar';
+import AdminLayout from './components/layout/AdminLayout';
 import Login from './pages/auth/Login';
 import Signup from './pages/auth/Signup';
 import ChangePassword from './pages/ChangePassword';
@@ -36,12 +37,14 @@ function AppLayout() {
           </Route>
 
           <Route element={<ProtectedRoute roles={['SYSTEM_ADMIN']} />}>
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/users" element={<AdminUsers />} />
-            <Route path="/admin/users/new" element={<AddUser />} />
-            <Route path="/admin/users/:id" element={<AdminUserDetail />} />
-            <Route path="/admin/stores" element={<AdminStores />} />
-            <Route path="/admin/stores/new" element={<AddStore />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="users/new" element={<AddUser />} />
+              <Route path="users/:id" element={<AdminUserDetail />} />
+              <Route path="stores" element={<AdminStores />} />
+              <Route path="stores/new" element={<AddStore />} />
+            </Route>
           </Route>
 
           <Route element={<ProtectedRoute roles={['NORMAL_USER']} />}>

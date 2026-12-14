@@ -1,16 +1,35 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
+import DataTable from '../../components/common/DataTable';
+import FilterBar from '../../components/common/FilterBar';
+import Alert from '../../components/common/Alert';
+import StarRating from '../../components/common/StarRating';
+
+const filterFields = [
+  { name: 'name', label: 'Name', placeholder: 'Filter by name' },
+  { name: 'email', label: 'Email', placeholder: 'Filter by email' },
+  { name: 'address', label: 'Address', placeholder: 'Filter by address' },
+];
 
 export default function AdminStores() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [stores, setStores] = useState([]);
   const [filters, setFilters] = useState({ name: '', email: '', address: '' });
   const [sortBy, setSortBy] = useState('name');
   const [order, setOrder] = useState('asc');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(location.state?.success || '');
 
-  const load = async () => {
+  useEffect(() => {
+    if (location.state?.success) {
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location, navigate]);
+
+  const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -23,55 +42,45 @@ export default function AdminStores() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters, sortBy, order]);
 
-  useEffect(() => { load(); }, [sortBy, order]); // eslint-disable-line
+  useEffect(() => { load(); }, [load]);
 
-  const toggleSort = (field) => {
-    if (sortBy === field) setOrder((o) => (o === 'asc' ? 'desc' : 'asc'));
-    else { setSortBy(field); setOrder('asc'); }
-  };
-  const onFilterChange = (e) => setFilters((p) => ({ ...p, [e.target.name]: e.target.value }));
-  const onFilterSubmit = (e) => { e.preventDefault(); load(); };
-  const sortMark = (field) => (sortBy === field ? (order === 'asc' ? ' ▲' : ' ▼') : '');
+  const columns = [
+    { key: 'name', label: 'Name', sortable: true },
+    { key: 'email', label: 'Email', sortable: true },
+    { key: 'address', label: 'Address', sortable: true },
+    {
+      key: 'rating',
+      label: 'Rating',
+      sortable: true,
+      render: (row) => row.rating == null ? 'No ratings' : (
+        <div className="rating-display">
+          <StarRating value={Math.round(row.rating)} readOnly />
+          <span className="rating-number">{row.rating}</span>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="page">
       <div className="page-header">
         <h1>Stores</h1>
-        <Link className="btn btn-primary" to="/admin/stores/new">Add Store</Link>
       </div>
-      {error && <div className="alert alert-error">{error}</div>}
-      <form className="filters card" onSubmit={onFilterSubmit}>
-        <input name="name" placeholder="Filter name" value={filters.name} onChange={onFilterChange} />
-        <input name="email" placeholder="Filter email" value={filters.email} onChange={onFilterChange} />
-        <input name="address" placeholder="Filter address" value={filters.address} onChange={onFilterChange} />
-        <button className="btn btn-secondary" type="submit">Apply</button>
-      </form>
-      <div className="card table-wrap">
-        {loading ? <p className="muted">Loading...</p> : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th onClick={() => toggleSort('name')} className="sortable">Name{sortMark('name')}</th>
-                <th onClick={() => toggleSort('email')} className="sortable">Email{sortMark('email')}</th>
-                <th onClick={() => toggleSort('address')} className="sortable">Address{sortMark('address')}</th>
-                <th onClick={() => toggleSort('rating')} className="sortable">Rating{sortMark('rating')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stores.length === 0 && <tr><td colSpan="4" className="muted">No stores found.</td></tr>}
-              {stores.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.name}</td>
-                  <td>{s.email}</td>
-                  <td>{s.address}</td>
-                  <td>{s.rating ?? 'No ratings'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+      <Alert type="success" message={success} onClose={() => setSuccess('')} />
+      <Alert type="error" message={error} onClose={() => setError('')} />
+      <FilterBar fields={filterFields} values={filters} onChange={setFilters} />
+      <div className="card">
+        <DataTable
+          columns={columns}
+          data={stores}
+          sortBy={sortBy}
+          order={order}
+          onSortChange={(key, nextOrder) => { setSortBy(key); setOrder(nextOrder); }}
+          loading={loading}
+          emptyMessage="No stores found."
+        />
       </div>
     </div>
   );

@@ -1,16 +1,45 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
+import DataTable from '../../components/common/DataTable';
+import FilterBar from '../../components/common/FilterBar';
+import Alert from '../../components/common/Alert';
+
+const filterFields = [
+  { name: 'name', label: 'Name', placeholder: 'Filter by name' },
+  { name: 'email', label: 'Email', placeholder: 'Filter by email' },
+  { name: 'address', label: 'Address', placeholder: 'Filter by address' },
+  {
+    name: 'role',
+    label: 'Role',
+    type: 'select',
+    options: [
+      { value: '', label: 'All roles' },
+      { value: 'SYSTEM_ADMIN', label: 'SYSTEM_ADMIN' },
+      { value: 'NORMAL_USER', label: 'NORMAL_USER' },
+      { value: 'STORE_OWNER', label: 'STORE_OWNER' },
+    ],
+  },
+];
 
 export default function AdminUsers() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [users, setUsers] = useState([]);
   const [filters, setFilters] = useState({ name: '', email: '', address: '', role: '' });
   const [sortBy, setSortBy] = useState('name');
   const [order, setOrder] = useState('asc');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(location.state?.success || '');
 
-  const load = async () => {
+  useEffect(() => {
+    if (location.state?.success) {
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location, navigate]);
+
+  const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -23,63 +52,36 @@ export default function AdminUsers() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters, sortBy, order]);
 
-  useEffect(() => { load(); }, [sortBy, order]); // eslint-disable-line
+  useEffect(() => { load(); }, [load]);
 
-  const toggleSort = (field) => {
-    if (sortBy === field) setOrder((o) => (o === 'asc' ? 'desc' : 'asc'));
-    else { setSortBy(field); setOrder('asc'); }
-  };
-
-  const onFilterChange = (e) => setFilters((p) => ({ ...p, [e.target.name]: e.target.value }));
-  const onFilterSubmit = (e) => { e.preventDefault(); load(); };
-
-  const sortMark = (field) => (sortBy === field ? (order === 'asc' ? ' ▲' : ' ▼') : '');
+  const columns = [
+    { key: 'name', label: 'Name', sortable: true },
+    { key: 'email', label: 'Email', sortable: true },
+    { key: 'address', label: 'Address', sortable: true },
+    { key: 'role', label: 'Role', sortable: true },
+  ];
 
   return (
     <div className="page">
       <div className="page-header">
         <h1>Users</h1>
-        <Link className="btn btn-primary" to="/admin/users/new">Add User</Link>
       </div>
-      {error && <div className="alert alert-error">{error}</div>}
-      <form className="filters card" onSubmit={onFilterSubmit}>
-        <input name="name" placeholder="Filter name" value={filters.name} onChange={onFilterChange} />
-        <input name="email" placeholder="Filter email" value={filters.email} onChange={onFilterChange} />
-        <input name="address" placeholder="Filter address" value={filters.address} onChange={onFilterChange} />
-        <select name="role" value={filters.role} onChange={onFilterChange}>
-          <option value="">All roles</option>
-          <option value="SYSTEM_ADMIN">SYSTEM_ADMIN</option>
-          <option value="NORMAL_USER">NORMAL_USER</option>
-          <option value="STORE_OWNER">STORE_OWNER</option>
-        </select>
-        <button className="btn btn-secondary" type="submit">Apply</button>
-      </form>
-      <div className="card table-wrap">
-        {loading ? <p className="muted">Loading...</p> : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th onClick={() => toggleSort('name')} className="sortable">Name{sortMark('name')}</th>
-                <th onClick={() => toggleSort('email')} className="sortable">Email{sortMark('email')}</th>
-                <th onClick={() => toggleSort('address')} className="sortable">Address{sortMark('address')}</th>
-                <th onClick={() => toggleSort('role')} className="sortable">Role{sortMark('role')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.length === 0 && <tr><td colSpan="4" className="muted">No users found.</td></tr>}
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td><Link to={`/admin/users/${u.id}`}>{u.name}</Link></td>
-                  <td>{u.email}</td>
-                  <td>{u.address}</td>
-                  <td>{u.role}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+      <Alert type="success" message={success} onClose={() => setSuccess('')} />
+      <Alert type="error" message={error} onClose={() => setError('')} />
+      <FilterBar fields={filterFields} values={filters} onChange={setFilters} />
+      <div className="card">
+        <DataTable
+          columns={columns}
+          data={users}
+          sortBy={sortBy}
+          order={order}
+          onSortChange={(key, nextOrder) => { setSortBy(key); setOrder(nextOrder); }}
+          loading={loading}
+          emptyMessage="No users found."
+          onRowClick={(row) => navigate(`/admin/users/${row.id}`)}
+        />
       </div>
     </div>
   );

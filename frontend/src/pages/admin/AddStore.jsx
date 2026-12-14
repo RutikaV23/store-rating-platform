@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Field from '../../components/common/Field';
+import Alert from '../../components/common/Alert';
 import { validateName, validateEmail, validateAddress, hasErrors } from '../../utils/validation';
 
 export default function AddStore() {
@@ -41,7 +42,7 @@ export default function AddStore() {
         address: form.address.trim(),
         ownerId: form.ownerId ? Number(form.ownerId) : null,
       });
-      navigate('/admin/stores');
+      navigate('/admin/stores', { state: { success: 'Store created successfully.' } });
     } catch (err) {
       const data = err.response?.data;
       if (data?.errors) {
@@ -57,10 +58,9 @@ export default function AddStore() {
 
   return (
     <div className="page">
-      <p><Link to="/admin/stores">← Back to stores</Link></p>
       <div className="card" style={{ maxWidth: 640 }}>
         <h1>Add Store</h1>
-        {serverError && <div className="alert alert-error">{serverError}</div>}
+        <Alert type="error" message={serverError} onClose={() => setServerError('')} />
         <form onSubmit={onSubmit} noValidate>
           <Field label="Name" htmlFor="name" error={errors.name}>
             <input id="name" name="name" value={form.name} onChange={onChange} />

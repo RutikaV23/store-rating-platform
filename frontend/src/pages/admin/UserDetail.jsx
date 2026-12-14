@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api/axios';
+import Alert from '../../components/common/Alert';
+import StarRating from '../../components/common/StarRating';
 
 export default function UserDetail() {
   const { id } = useParams();
@@ -17,7 +19,7 @@ export default function UserDetail() {
     <div className="page">
       <p><Link to="/admin/users">← Back to users</Link></p>
       <h1>User Details</h1>
-      {error && <div className="alert alert-error">{error}</div>}
+      <Alert type="error" message={error} onClose={() => setError('')} />
       {!user && !error && <p className="muted">Loading...</p>}
       {user && (
         <div className="card detail-card">
@@ -28,8 +30,20 @@ export default function UserDetail() {
             <dt>Role</dt><dd>{user.role}</dd>
             {user.role === 'STORE_OWNER' && (
               <>
-                <dt>Store</dt><dd>{user.store ? user.store.name : 'No store assigned'}</dd>
-                <dt>Store Rating</dt><dd>{user.store ? (user.store.rating ?? 'No ratings yet') : '-'}</dd>
+                <dt>Store Name</dt><dd>{user.store ? user.store.name : 'No store assigned'}</dd>
+                <dt>Rating</dt>
+                <dd>
+                  {user.store ? (
+                    user.store.rating == null ? (
+                      'No ratings yet'
+                    ) : (
+                      <div className="rating-display">
+                        <StarRating value={Math.round(user.store.rating)} readOnly />
+                        <span className="rating-number">{user.store.rating} / 5</span>
+                      </div>
+                    )
+                  ) : '-'}
+                </dd>
               </>
             )}
           </dl>

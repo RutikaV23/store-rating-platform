@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Field from '../../components/common/Field';
+import Alert from '../../components/common/Alert';
 import { validateName, validateEmail, validateAddress, validatePassword, hasErrors } from '../../utils/validation';
 
 export default function AddUser() {
@@ -37,7 +38,7 @@ export default function AddUser() {
         password: form.password,
         role: form.role,
       });
-      navigate('/admin/users');
+      navigate('/admin/users', { state: { success: 'User created successfully.' } });
     } catch (err) {
       const data = err.response?.data;
       if (data?.errors) {
@@ -53,10 +54,9 @@ export default function AddUser() {
 
   return (
     <div className="page">
-      <p><Link to="/admin/users">← Back to users</Link></p>
       <div className="card" style={{ maxWidth: 640 }}>
         <h1>Add User</h1>
-        {serverError && <div className="alert alert-error">{serverError}</div>}
+        <Alert type="error" message={serverError} onClose={() => setServerError('')} />
         <form onSubmit={onSubmit} noValidate>
           <Field label="Name" htmlFor="name" error={errors.name}>
             <input id="name" name="name" value={form.name} onChange={onChange} />
@@ -65,19 +65,19 @@ export default function AddUser() {
           <Field label="Email" htmlFor="email" error={errors.email}>
             <input id="email" name="email" type="email" value={form.email} onChange={onChange} />
           </Field>
-          <Field label="Address" htmlFor="address" error={errors.address}>
-            <textarea id="address" name="address" rows={3} value={form.address} onChange={onChange} />
-            <div className="field-hint">{form.address.trim().length}/400</div>
-          </Field>
           <Field label="Password" htmlFor="password" error={errors.password}>
             <input id="password" name="password" type="password" value={form.password} onChange={onChange} />
             <div className="field-hint">8-16 chars, 1 uppercase, 1 special character.</div>
           </Field>
+          <Field label="Address" htmlFor="address" error={errors.address}>
+            <textarea id="address" name="address" rows={3} value={form.address} onChange={onChange} />
+            <div className="field-hint">{form.address.trim().length}/400</div>
+          </Field>
           <Field label="Role" htmlFor="role" error={errors.role}>
             <select id="role" name="role" value={form.role} onChange={onChange}>
-              <option value="NORMAL_USER">NORMAL_USER</option>
-              <option value="STORE_OWNER">STORE_OWNER</option>
-              <option value="SYSTEM_ADMIN">SYSTEM_ADMIN</option>
+              <option value="NORMAL_USER">Normal User</option>
+              <option value="SYSTEM_ADMIN">System Admin</option>
+              <option value="STORE_OWNER">Store Owner</option>
             </select>
           </Field>
           <button className="btn btn-primary" type="submit" disabled={submitting}>

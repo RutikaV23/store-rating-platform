@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
+import StatCard from '../../components/common/StatCard';
+import Alert from '../../components/common/Alert';
 
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
@@ -14,13 +16,13 @@ export default function AdminDashboard() {
   return (
     <div className="page">
       <h1>Admin Dashboard</h1>
-      {error && <div className="alert alert-error">{error}</div>}
+      <Alert type="error" message={error} onClose={() => setError('')} />
       {!data && !error && <p className="muted">Loading...</p>}
       {data && (
         <div className="stats-grid">
-          <div className="card stat-card"><div className="stat-label">Total Users</div><div className="stat-value">{data.totalUsers}</div></div>
-          <div className="card stat-card"><div className="stat-label">Total Stores</div><div className="stat-value">{data.totalStores}</div></div>
-          <div className="card stat-card"><div className="stat-label">Total Ratings</div><div className="stat-value">{data.totalRatings}</div></div>
+          <StatCard title="Total Users" value={data.totalUsers} />
+          <StatCard title="Total Stores" value={data.totalStores} />
+          <StatCard title="Total Submitted Ratings" value={data.totalRatings} />
         </div>
       )}
     </div>
