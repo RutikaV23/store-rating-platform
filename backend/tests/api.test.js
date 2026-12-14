@@ -72,7 +72,7 @@ describe('Auth', () => {
 
   test('rejects invalid registration payload', async () => {
     const res = await request(app).post('/api/auth/register').send({
-      name: 'short',
+      name: 'User123',
       email: 'bad',
       address: '',
       password: 'weak',

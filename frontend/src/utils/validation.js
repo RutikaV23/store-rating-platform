@@ -4,6 +4,13 @@ export const rules = {
     max: 60,
     message: 'Name must be between 20 and 60 characters.',
   },
+  userName: {
+    max: 60,
+    pattern: /^[A-Za-z ]+$/,
+    requiredMessage: 'Name is required.',
+    invalidMessage: 'Name can contain only letters and spaces.',
+    maxMessage: 'Name must be at most 60 characters.',
+  },
   address: {
     max: 400,
     message: 'Address is required and must be at most 400 characters.',
@@ -23,6 +30,14 @@ export const rules = {
 export function validateName(value) {
   const v = (value || '').trim();
   if (v.length < rules.name.min || v.length > rules.name.max) return rules.name.message;
+  return '';
+}
+
+export function validateUserName(value) {
+  const v = (value || '').trim();
+  if (!v) return rules.userName.requiredMessage;
+  if (!rules.userName.pattern.test(v)) return rules.userName.invalidMessage;
+  if (v.length > rules.userName.max) return rules.userName.maxMessage;
   return '';
 }
 
@@ -46,7 +61,7 @@ export function validatePassword(value) {
 
 export function validateSignup(values) {
   const errors = {};
-  const name = validateName(values.name);
+  const name = validateUserName(values.name);
   const email = validateEmail(values.email);
   const address = validateAddress(values.address);
   const password = validatePassword(values.password);

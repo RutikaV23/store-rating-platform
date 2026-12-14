@@ -1,7 +1,7 @@
 const { body } = require('express-validator');
-const { nameRule, emailRule, addressRule, passwordRule } = require('./rules');
+const { userNameRule, emailRule, addressRule, passwordRule } = require('./rules');
 
-const registerValidator = [nameRule(), emailRule(), addressRule(), passwordRule()];
+const registerValidator = [userNameRule(), emailRule(), addressRule(), passwordRule()];
 
 const loginValidator = [
   body('email').trim().isEmail().withMessage('Must be a valid email address.').normalizeEmail(),

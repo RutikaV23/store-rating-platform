@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Field from '../../components/common/Field';
 import Alert from '../../components/common/Alert';
-import { validateName, validateEmail, validateAddress, validatePassword, hasErrors } from '../../utils/validation';
+import { validateUserName, validateEmail, validateAddress, validatePassword, hasErrors } from '../../utils/validation';
 
 export default function AddUser() {
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ export default function AddUser() {
     e.preventDefault();
     setServerError('');
     const next = {};
-    const n = validateName(form.name); if (n) next.name = n;
+    const n = validateUserName(form.name); if (n) next.name = n;
     const em = validateEmail(form.email); if (em) next.email = em;
     const a = validateAddress(form.address); if (a) next.address = a;
     const p = validatePassword(form.password); if (p) next.password = p;
@@ -59,7 +59,7 @@ export default function AddUser() {
         <Alert type="error" message={serverError} onClose={() => setServerError('')} />
         <form onSubmit={onSubmit} noValidate>
           <Field label="Name" htmlFor="name" error={errors.name}>
-            <input id="name" name="name" value={form.name} onChange={onChange} />
+            <input id="name" name="name" value={form.name} onChange={onChange} placeholder="Enter your name (letters only)" />
             <div className="field-hint">{form.name.trim().length}/60</div>
           </Field>
           <Field label="Email" htmlFor="email" error={errors.email}>
