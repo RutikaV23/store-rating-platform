@@ -121,4 +121,52 @@ async function listStores({ name, email, address, sortBy, order }) {
   }));
 }
 
-module.exports = { createStore, listStores, STORE_SORT_FIELDS };
+async function listStoresForUser({ userId, name, address, sortBy, order }) {
+  const allowed = new Set(['name', 'address', 'rating']);
+  const { field, direction } = resolveSort(sortBy, order, allowed, 'name');
+
+  const conditions = [];
+  const params = [userId];
+  if (name) {
+    conditions.push('s.name LIKE ?');
+    params.push(`%${name}%`);
+  }
+  if (address) {
+    conditions.push('s.address LIKE ?');
+    params.push(`%${address}%`);
+  }
+  const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const orderColumn = field === 'rating' ? 'overallRating' : field === 'address' ? 's.address' : 's.name';
+  const orderSql =
+    field === 'rating'
+      ? `ORDER BY overallRating IS NULL ASC, overallRating ${direction}, s.name ASC`
+      : `ORDER BY ${orderColumn} ${direction}, s.id ASC`;
+
+  const rows = await prisma.$queryRawUnsafe(
+    `
+    SELECT
+      s.id,
+      s.name,
+      s.address,
+      ROUND(AVG(r.value), 1) AS overallRating,
+      MAX(CASE WHEN r.userId = ? THEN r.value END) AS userRating
+    FROM \`Store\` s
+    LEFT JOIN \`Rating\` r ON r.storeId = s.id
+    ${whereSql}
+    GROUP BY s.id, s.name, s.address, s.createdAt
+    ${orderSql}
+    `,
+    ...params
+  );
+
+  return rows.map((row) => ({
+    id: Number(row.id),
+    name: row.name,
+    address: row.address,
+    overallRating: row.overallRating == null ? null : Number(row.overallRating),
+    userRating: row.userRating == null ? null : Number(row.userRating),
+  }));
+}
+
+module.exports = { createStore, listStores, listStoresForUser, STORE_SORT_FIELDS };
